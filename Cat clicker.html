@@ -1,0 +1,155 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cat Clicker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #ffb6c1 0%, #98ff98 100%);
+            text-align: center;
+            margin-top: 50px;
+            color: #222;
+        }
+        #game-container {
+            background: rgba(255,255,255,0.9);
+            display: inline-block;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(60,60,60,0.2);
+        }
+        #click-btn {
+            padding: 20px 50px;
+            font-size: 28px;
+            background: #ff69b4;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+        #click-btn:hover {
+            background: #ff1493;
+        }
+        #counter {
+            font-size: 40px;
+            margin: 20px 0;
+            color: #43c6ac;
+            font-weight: bold;
+        }
+        .upgrade-btn {
+            display: block;
+            width: 100%;
+            margin: 15px 0;
+            padding: 15px;
+            font-size: 20px;
+            background: #98ff98;
+            color: #d63384;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .upgrade-btn:hover {
+            background: #77dd77;
+        }
+        .upgrade-info {
+            font-size: 16px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>Cat Clicker</h1>
+        <div id="counter">0</div>
+        <button id="click-btn">Click Me!</button>
+        <div id="upgrades"></div>
+    </div>
+    <script>
+        let count = 0;
+
+        // Cat-themed upgrades
+        const upgrades = [
+            {
+                name: "Clicking Paw",
+                description: "Auto +1/sec",
+                baseCost: 50,
+                cost: 50,
+                auto: 1,
+                owned: 0
+            },
+            {
+                name: "Scratching Post",
+                description: "Auto +10/sec",
+                baseCost: 500,
+                cost: 500,
+                auto: 10,
+                owned: 0
+            },
+            {
+                name: "Cat Tower",
+                description: "Auto +100/sec",
+                baseCost: 5000,
+                cost: 5000,
+                auto: 100,
+                owned: 0
+            }
+        ];
+
+        const counter = document.getElementById('counter');
+        const clickBtn = document.getElementById('click-btn');
+        const upgradesDiv = document.getElementById('upgrades');
+
+        clickBtn.onclick = () => {
+            count++;
+            updateDisplay();
+        };
+
+        function buyUpgrade(index) {
+            const upgrade = upgrades[index];
+            if (count >= upgrade.cost) {
+                count -= upgrade.cost;
+                upgrade.owned++;
+                upgrade.cost = Math.floor(upgrade.baseCost * Math.pow(1.5, upgrade.owned));
+                updateDisplay();
+                renderUpgrades();
+            }
+        }
+
+        function getAutoTotal() {
+            return upgrades.reduce((sum, upg) => sum + upg.auto * upg.owned, 0);
+        }
+
+        function updateDisplay() {
+            counter.textContent = count + " points";
+        }
+
+        function renderUpgrades() {
+            upgradesDiv.innerHTML = '';
+            upgrades.forEach((upgrade, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'upgrade-btn';
+                btn.textContent = `${upgrade.name} (${upgrade.description}) - Cost: ${upgrade.cost} [Owned: ${upgrade.owned}]`;
+                btn.onclick = () => buyUpgrade(i);
+                upgradesDiv.appendChild(btn);
+
+                const info = document.createElement('div');
+                info.className = 'upgrade-info';
+                info.textContent = `Each ${upgrade.name} adds ${upgrade.auto} per second.`;
+                upgradesDiv.appendChild(info);
+            });
+        }
+
+        setInterval(() => {
+            count += getAutoTotal();
+            updateDisplay();
+        }, 1000);
+
+        updateDisplay();
+        renderUpgrades();
+    </script>
+</body>
+</html>
